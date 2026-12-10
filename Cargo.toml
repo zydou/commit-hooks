@@ -2,15 +2,14 @@
 name = "commit-hooks"
 version = "1.5.0"
 edition = "2024"
-description = "Out-of-the-box hooks for pre-commit, re-implemented as a single self-contained Rust binary"
+description = "Personal git hook checks as a single self-contained Rust binary: commit-message rules and file checks for a global git hook"
 license = "MIT"
 repository = "https://github.com/zydou/commit-hooks"
-keywords = ["pre-commit", "git", "lint", "hooks"]
+keywords = ["git", "lint", "hooks"]
 categories = ["command-line-utilities", "development-tools"]
 
-# The binary keeps a stable name so it drops straight into a
-# `.pre-commit-config.yaml` `entry:` and replaces the upstream Python
-# `pre-commit-hooks` package.
+# The binary keeps a stable name: it is invoked by id from the author's
+# global git hook.
 [[bin]]
 name = "commit-hooks"
 path = "src/main.rs"
@@ -20,12 +19,6 @@ clap = { version = "4", features = ["derive"] }
 regex = "1"
 serde = "1"
 serde_json = { version = "1", features = ["preserve_order"] }
-serde_yaml_ng = "0.10"
-toml = { version = "1", default-features = false, features = [
-  "parse",
-  "display",
-  "serde",
-] }
 quick-xml = "0.42"
 ruff_python_ast = "0.0.23"
 ruff_python_parser = "0.0.23"

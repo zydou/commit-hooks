@@ -19,10 +19,8 @@ pub struct GitLsFile {
 }
 
 /// Whether the filesystem marks a regular file executable in any mode
-/// position. Symlinks are not regular files and so are never executable here,
-/// matching pre-commit's identify, which derives the `executable` tag from the
-/// file mode only for regular files. The caller consults the git index instead
-/// when `core.fileMode` is false.
+/// position. Symlinks are not regular files and so are never executable here.
+/// The caller consults the git index instead when `core.fileMode` is false.
 pub fn is_executable(path: &str) -> bool {
     use std::os::unix::fs::PermissionsExt;
     std::fs::symlink_metadata(path)

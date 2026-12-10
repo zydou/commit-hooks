@@ -12,7 +12,7 @@ use crate::util::{added_files, cmd_output};
 #[derive(Parser)]
 #[command(about = "Check for filenames that would conflict on case-insensitive filesystems.")]
 struct Args {
-    /// Filenames pre-commit believes are changed.
+    /// Filenames handed to the hook (the staged files).
     filenames: Vec<String>,
 }
 

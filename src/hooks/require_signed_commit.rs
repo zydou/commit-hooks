@@ -14,7 +14,7 @@ use std::path::Path;
 #[command(about = "Require commit.gpgsign to be enabled so every commit is signed.")]
 struct Args {
     /// Commit message file passed by the commit-msg hook; unused, accepted so
-    /// the hook tolerates pre-commit passing it.
+    /// the hook works when invoked with the message file argument.
     #[arg(value_name = "FILENAME")]
     filename: Option<String>,
 }

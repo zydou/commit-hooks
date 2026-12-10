@@ -1,8 +1,6 @@
-//! Shared helpers used by the individual hooks.
-//!
-//! This mirrors the small `pre_commit_hooks/util.py` module from the upstream
-//! project: a couple of `git` helpers plus a NUL-splitting utility. Keeping it
-//! tiny avoids speculative abstractions; each hook stays self-contained.
+//! Shared helpers used by the individual hooks: a couple of `git` helpers, a
+//! NUL-splitting utility, and the text/binary test. Keeping it tiny avoids
+//! speculative abstractions; each hook stays self-contained.
 
 use std::collections::HashSet;
 use std::process::Command;
@@ -70,13 +68,10 @@ pub fn zsplit(s: &str) -> Vec<String> {
     }
 }
 
-/// Whether `bytes` looks like text, using the same heuristic as pre-commit's
-/// `identify`: only the first kilobyte is inspected, and every byte in it must
-/// be a tab/newline-class control byte, printable ASCII, or an 8-bit byte.
-/// A NUL or any other control byte makes the file binary, so the text-oriented
-/// hooks skip it instead of rewriting it.
-///
-/// Mirrors `identify.is_text`, which is itself based on libmagic's check.
+/// Whether `bytes` looks like text: only the first kilobyte is inspected, and
+/// every byte in it must be a tab/newline-class control byte, printable ASCII,
+/// or an 8-bit byte. A NUL or any other control byte makes the file binary, so
+/// the text-oriented hooks skip it instead of rewriting it.
 pub fn is_text(bytes: &[u8]) -> bool {
     bytes
         .iter()

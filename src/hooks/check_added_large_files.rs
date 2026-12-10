@@ -14,7 +14,7 @@ use crate::util::{added_files, zsplit};
 #[derive(Parser)]
 #[command(about = "Prevent giant files from being committed.")]
 struct Args {
-    /// Filenames pre-commit believes are changed.
+    /// Filenames handed to the hook (the staged files).
     filenames: Vec<String>,
 
     /// Enforce all listed files are checked, not just staged additions.

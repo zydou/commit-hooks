@@ -1,19 +1,16 @@
-//! commit-hooks — out-of-the-box pre-commit hooks as a single self-contained
-//! Rust binary.
+//! commit-hooks — personal git hook checks as a single self-contained Rust
+//! binary.
 //!
-//! The upstream [`pre-commit-hooks`](https://github.com/pre-commit/pre-commit-hooks)
-//! project ships one Python entry point per hook. This binary replaces that
-//! package with a single executable, built for Linux (gnu and musl) and macOS on
-//! both x86_64 and arm64. It is invoked by id:
+//! It is driven by the author's global git hook (`core.hooksPath`): a handful
+//! of checks over staged files and three commit-message rules, built for
+//! Linux (gnu and musl) and macOS on both x86_64 and arm64. It is invoked by id:
 //!
 //! ```text
 //! commit-hooks <hook-id> [hook-args...] [filenames...]
 //! ```
 //!
-//! pre-commit appends the matched filenames to `entry`, so a
-//! `.pre-commit-config.yaml` hook simply sets `entry: commit-hooks <hook-id>`.
 //! Each hook module exposes `run(args) -> i32` and returns the process exit
-//! code, exactly like the upstream `main(argv) -> int` functions.
+//! code.
 
 mod hooks;
 mod util;
