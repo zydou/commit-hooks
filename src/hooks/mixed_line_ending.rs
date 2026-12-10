@@ -7,6 +7,8 @@
 use clap::Parser;
 use std::collections::HashMap;
 
+use crate::util::is_text;
+
 #[derive(Parser)]
 #[command(about = "Replace or check mixed line endings.")]
 struct Args {
@@ -75,6 +77,9 @@ fn fix_filename(filename: &str, fix: &str) -> i32 {
     let Ok(contents) = std::fs::read(filename) else {
         return 0;
     };
+    if !is_text(&contents) {
+        return 0;
+    }
 
     let mut counts: HashMap<&[u8], usize> = HashMap::new();
     for line in splitlines_keepends(&contents) {
@@ -155,6 +160,12 @@ mod tests {
     fn detects_mixed() {
         let path = crate::util::write_temp_file(b"a\r\nb\nc\n");
         assert_eq!(fix_filename(path.to_str().unwrap(), "no"), 1);
+    }
+
+    #[test]
+    fn binary_files_are_not_flagged() {
+        let path = crate::util::write_temp_file(b"\x00a\r\nb\nc\n");
+        assert_eq!(fix_filename(path.to_str().unwrap(), "no"), 0);
     }
 
     #[test]

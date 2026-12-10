@@ -75,6 +75,10 @@ Plus these extra hooks, not present in upstream:
 
 The three `commit-msg` hooks take the message file path as their only filename and exempt `Revert` commits, whose messages git generates.
 
+### File type filtering
+
+pre-commit normally applies its `types:`/`types_or:` filters before invoking a hook. Hooks that upstream declares as `types: [text]` therefore perform that check themselves: they skip files that look binary, using the same first-kilobyte test as [identify](https://github.com/pre-commit/identify). A binary file is left untouched instead of being rewritten, so the hooks are safe to run directly without pre-commit's filtering. `check-executables-have-shebangs` likewise only inspects regular files whose mode has an executable bit set.
+
 ## Building
 
 CI builds a release binary for every supported target and attaches it to a GitHub Release. Every push publishes to the rolling `nightly` release; pushing a `v*` tag releases to that tag. Grab the archive for your target:

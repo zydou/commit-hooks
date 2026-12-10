@@ -5,6 +5,8 @@
 
 use clap::Parser;
 
+use crate::util::is_text;
+
 #[derive(Parser)]
 #[command(about = "Remove the UTF-8 byte order marker from files.")]
 struct Args {
@@ -24,6 +26,9 @@ pub fn run(args: &[String]) -> i32 {
         let Ok(bytes) = std::fs::read(filename) else {
             continue;
         };
+        if !is_text(&bytes) {
+            continue;
+        }
         if bytes.starts_with(BOM) {
             if std::fs::write(filename, &bytes[BOM.len()..]).is_ok() {
                 println!("{filename}: removed byte-order marker");

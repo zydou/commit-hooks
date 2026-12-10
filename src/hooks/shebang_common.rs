@@ -18,12 +18,16 @@ pub struct GitLsFile {
     pub filename: String,
 }
 
-/// Whether a file begins with a `#!` shebang.
-pub fn has_shebang(path: &str) -> bool {
-    let Ok(bytes) = std::fs::read(path) else {
-        return false;
-    };
-    bytes.starts_with(b"#!")
+/// Whether the filesystem marks a regular file executable in any mode
+/// position. Symlinks are not regular files and so are never executable here,
+/// matching pre-commit's identify, which derives the `executable` tag from the
+/// file mode only for regular files. The caller consults the git index instead
+/// when `core.fileMode` is false.
+pub fn is_executable(path: &str) -> bool {
+    use std::os::unix::fs::PermissionsExt;
+    std::fs::symlink_metadata(path)
+        .map(|m| m.file_type().is_file() && m.permissions().mode() & 0o111 != 0)
+        .unwrap_or(false)
 }
 
 /// Whether a git file-mode marks the entry executable.

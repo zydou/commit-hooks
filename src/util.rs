@@ -26,15 +26,25 @@ impl std::error::Error for CalledProcessError {}
 ///
 /// Mirrors `util.cmd_output`: both stdout and stderr are captured, and when
 /// `retcode` is `Some(expected)` a differing exit status is an error.
-pub fn cmd_output(cmd: &str, args: &[&str], retcode: Option<i32>) -> Result<String, CalledProcessError> {
-    let output = Command::new(cmd).args(args).output().map_err(|e| CalledProcessError {
-        cmd: format!("{cmd} {args:?}: {e}"),
-        status: None,
-    })?;
+pub fn cmd_output(
+    cmd: &str,
+    args: &[&str],
+    retcode: Option<i32>,
+) -> Result<String, CalledProcessError> {
+    let output = Command::new(cmd)
+        .args(args)
+        .output()
+        .map_err(|e| CalledProcessError {
+            cmd: format!("{cmd} {args:?}: {e}"),
+            status: None,
+        })?;
     let stdout = String::from_utf8_lossy(&output.stdout).into_owned();
     if let Some(expected) = retcode {
         if output.status.code() != Some(expected) {
-            return Err(CalledProcessError { cmd: format!("{cmd} {args:?}"), status: output.status.code() });
+            return Err(CalledProcessError {
+                cmd: format!("{cmd} {args:?}"),
+                status: output.status.code(),
+            });
         }
     }
     Ok(stdout)
@@ -53,7 +63,25 @@ pub fn added_files() -> Result<HashSet<String>, CalledProcessError> {
 /// Split a NUL-separated string, dropping surrounding NULs; empty yields `[]`.
 pub fn zsplit(s: &str) -> Vec<String> {
     let s = s.trim_matches('\0');
-    if s.is_empty() { Vec::new() } else { s.split('\0').map(str::to_owned).collect() }
+    if s.is_empty() {
+        Vec::new()
+    } else {
+        s.split('\0').map(str::to_owned).collect()
+    }
+}
+
+/// Whether `bytes` looks like text, using the same heuristic as pre-commit's
+/// `identify`: only the first kilobyte is inspected, and every byte in it must
+/// be a tab/newline-class control byte, printable ASCII, or an 8-bit byte.
+/// A NUL or any other control byte makes the file binary, so the text-oriented
+/// hooks skip it instead of rewriting it.
+///
+/// Mirrors `identify.is_text`, which is itself based on libmagic's check.
+pub fn is_text(bytes: &[u8]) -> bool {
+    bytes
+        .iter()
+        .take(1024)
+        .all(|&b| matches!(b, 7..=13 | 27 | 0x20..=0x7e | 0x80..=0xff))
 }
 
 /// Build a line-offset table for `src` that can be indexed with a 1-based line
@@ -102,4 +130,31 @@ pub fn write_temp_file(contents: &[u8]) -> std::path::PathBuf {
     let path = dir.join(format!("f-{}-{}", std::process::id(), n));
     std::fs::write(&path, contents).expect("write temp file");
     path
+}
+
+#[cfg(test)]
+mod tests {
+    use super::is_text;
+
+    #[test]
+    fn empty_and_ascii_are_text() {
+        assert!(is_text(b""));
+        assert!(is_text(b"hello\nworld\t!\n"));
+        assert!(is_text("héllo 世界\n".as_bytes()));
+    }
+
+    #[test]
+    fn nul_and_control_bytes_are_binary() {
+        assert!(!is_text(b"hello\0world"));
+        assert!(!is_text(b"\x01\x02"));
+        assert!(!is_text(b"\x7f"));
+    }
+
+    #[test]
+    fn only_the_first_kilobyte_is_inspected() {
+        let mut data = b"text".to_vec();
+        data.resize(1024, b'a');
+        data.push(0); // past the 1 KiB window, like identify's f.read(1024)
+        assert!(is_text(&data));
+    }
 }

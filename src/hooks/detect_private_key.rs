@@ -5,6 +5,8 @@
 
 use clap::Parser;
 
+use crate::util::is_text;
+
 /// Byte markers that indicate a private key is present.
 const BLACKLIST: &[&[u8]] = &[
     b"BEGIN RSA PRIVATE KEY",
@@ -44,6 +46,9 @@ pub fn run(args: &[String]) -> i32 {
         let Ok(content) = std::fs::read(filename) else {
             continue;
         };
+        if !is_text(&content) {
+            continue;
+        }
         if BLACKLIST.iter().any(|marker| contains(&content, marker)) {
             private_key_files.push(filename.clone());
         }
@@ -86,6 +91,11 @@ mod tests {
     #[test]
     fn detects_openvpn_key() {
         assert_eq!(run_on(b"-----BEGIN OpenVPN Static key V1-----\n"), 1);
+    }
+
+    #[test]
+    fn binary_with_marker_is_skipped() {
+        assert_eq!(run_on(b"\x00-----BEGIN RSA PRIVATE KEY-----\nabc\n"), 0);
     }
 
     #[test]

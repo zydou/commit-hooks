@@ -7,6 +7,8 @@ use clap::Parser;
 use regex::bytes::Regex;
 use std::io::Write;
 
+use crate::util::is_text;
+
 #[derive(Parser)]
 #[command(about = "Ensure that links to vcs websites are permalinks.")]
 struct Args {
@@ -37,6 +39,9 @@ fn check_filename(filename: &str, patterns: &[Regex]) -> i32 {
     let Ok(bytes) = std::fs::read(filename) else {
         return 0;
     };
+    if !is_text(&bytes) {
+        return 0;
+    }
     let mut retv = 0;
     for (i, line) in bytes.split(|&b| b == b'\n').enumerate() {
         for pattern in patterns {
@@ -99,6 +104,12 @@ mod tests {
     #[test]
     fn sha_permalink_passes() {
         let content = b"see https://github.com/org/repo/blob/abcd1234/file.py#L12\n";
+        assert_eq!(run_with(content), 0);
+    }
+
+    #[test]
+    fn binary_files_are_skipped() {
+        let content = b"\x00https://github.com/org/repo/blob/main/file.py#L12\n";
         assert_eq!(run_with(content), 0);
     }
 }

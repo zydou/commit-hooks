@@ -6,6 +6,8 @@
 
 use clap::Parser;
 
+use crate::util::is_text;
+
 #[derive(Parser)]
 #[command(about = "Ensure files are empty or end with exactly one newline.")]
 struct Args {
@@ -75,6 +77,9 @@ pub fn run(args: &[String]) -> i32 {
         let Ok(data) = std::fs::read(filename) else {
             continue;
         };
+        if !is_text(&data) {
+            continue;
+        }
         if let Some(new) = fixed_contents(&data) {
             if std::fs::write(filename, &new).is_ok() {
                 println!("Fixing {filename}");
@@ -87,10 +92,23 @@ pub fn run(args: &[String]) -> i32 {
 
 #[cfg(test)]
 mod tests {
-    use super::fixed_contents;
+    use super::{fixed_contents, run};
 
     fn fix(data: &[u8]) -> Vec<u8> {
         fixed_contents(data).unwrap_or_else(|| data.to_vec())
+    }
+
+    fn run_on(contents: &[u8]) -> (i32, Vec<u8>) {
+        let path = crate::util::write_temp_file(contents);
+        let code = run(&[path.to_string_lossy().into_owned()]);
+        (code, std::fs::read(&path).unwrap())
+    }
+
+    #[test]
+    fn binary_files_are_untouched() {
+        let (code, after) = run_on(b"bin\0ary");
+        assert_eq!(code, 0);
+        assert_eq!(after, b"bin\0ary");
     }
 
     #[test]

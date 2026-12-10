@@ -6,6 +6,8 @@
 
 use clap::Parser;
 
+use crate::util::is_text;
+
 #[derive(Parser)]
 #[command(about = "Trim trailing whitespace from the given files.")]
 struct Args {
@@ -141,6 +143,9 @@ pub fn run(args: &[String]) -> i32 {
         let Ok(data) = std::fs::read(filename) else {
             continue;
         };
+        if !is_text(&data) {
+            continue;
+        }
         let lower = filename.to_lowercase();
         let (_, extension) = splitext(&lower);
         let md = all_markdown || md_exts.iter().any(|e| e == extension);
@@ -162,7 +167,20 @@ pub fn run(args: &[String]) -> i32 {
 
 #[cfg(test)]
 mod tests {
-    use super::{process_line, splitext};
+    use super::{process_line, run, splitext};
+
+    fn run_on(contents: &[u8]) -> (i32, Vec<u8>) {
+        let path = crate::util::write_temp_file(contents);
+        let code = run(&[path.to_string_lossy().into_owned()]);
+        (code, std::fs::read(&path).unwrap())
+    }
+
+    #[test]
+    fn binary_files_are_untouched() {
+        let (code, after) = run_on(b"bin\0ary  \n");
+        assert_eq!(code, 0);
+        assert_eq!(after, b"bin\0ary  \n");
+    }
 
     #[test]
     fn trims_trailing_whitespace() {

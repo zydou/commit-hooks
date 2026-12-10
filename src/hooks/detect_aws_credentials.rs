@@ -8,6 +8,8 @@ use clap::Parser;
 use std::collections::HashSet;
 use std::path::PathBuf;
 
+use crate::util::is_text;
+
 #[derive(Parser)]
 #[command(about = "Detect AWS credentials in the given files.")]
 struct Args {
@@ -104,6 +106,9 @@ fn check_file_for_aws_keys(filenames: &[String], keys: &HashSet<String>) -> Vec<
         let Ok(content) = std::fs::read(filename) else {
             continue;
         };
+        if !is_text(&content) {
+            continue;
+        }
         for key in keys {
             if content.windows(key.len()).any(|w| w == key.as_bytes()) {
                 // Obfuscate all but the first four characters for debugging.

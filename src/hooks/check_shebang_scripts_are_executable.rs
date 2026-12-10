@@ -4,7 +4,8 @@
 use clap::Parser;
 use std::io::Write;
 
-use super::shebang_common::{git_ls_files, has_shebang, is_executable_mode};
+use super::shebang_common::{git_ls_files, is_executable_mode};
+use crate::util::is_text;
 
 #[derive(Parser)]
 #[command(about = "Check that text files with a shebang are executable.")]
@@ -34,7 +35,13 @@ fn check_git_filemode(paths: &[String]) -> i32 {
         return 1;
     };
     for f in &files {
-        if !is_executable_mode(&f.mode) && has_shebang(&f.filename) {
+        if is_executable_mode(&f.mode) {
+            continue;
+        }
+        let Ok(bytes) = std::fs::read(&f.filename) else {
+            continue;
+        };
+        if is_text(&bytes) && bytes.starts_with(b"#!") {
             message(&f.filename);
             seen = true;
         }

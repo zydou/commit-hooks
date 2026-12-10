@@ -6,7 +6,7 @@
 use clap::Parser;
 use std::path::Path;
 
-use crate::util::cmd_output;
+use crate::util::{cmd_output, is_text};
 
 /// Byte prefixes that indicate a conflict marker line.
 const CONFLICT_PATTERNS: &[&[u8]] = &[
@@ -54,6 +54,9 @@ pub fn run(args: &[String]) -> i32 {
         let Ok(bytes) = std::fs::read(filename) else {
             continue;
         };
+        if !is_text(&bytes) {
+            continue;
+        }
         for (i, line) in split_lines(&bytes).iter().enumerate() {
             for pattern in CONFLICT_PATTERNS {
                 if line.starts_with(pattern) {
@@ -106,6 +109,12 @@ mod tests {
     #[test]
     fn clean_file_passes() {
         assert_eq!(run_with(b"just\ntext\n", &["--assume-in-merge"]), 0);
+    }
+
+    #[test]
+    fn binary_files_are_skipped() {
+        let content = b"\x00\n<<<<<<< HEAD\nours\n=======\ntheirs\n>>>>>>> other\n";
+        assert_eq!(run_with(content, &["--assume-in-merge"]), 0);
     }
 
     #[test]
