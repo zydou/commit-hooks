@@ -40,7 +40,7 @@ All 30 hooks from the upstream `pre-commit-hooks` package:
 - `check-case-conflict` — check for files that would conflict on case-insensitive filesystems
 - `check-docstring-first` — check that a module docstring appears first
 - `check-executables-have-shebangs` — ensure executables have a shebang
-- `check-json` — validate JSON syntax (rejects duplicate keys); `--jsonc` also accepts comments and trailing commas while keeping every other JSON5-ism rejected
+- `check-json` — validate JSON syntax (rejects duplicate keys); `--jsonc` also accepts comments and trailing commas while keeping every other JSON5-ism rejected; `--json5` accepts the full JSON5 dialect (still rejecting duplicate keys and missing commas)
 - `check-merge-conflict` — check for files that contain merge conflict strings
 - `check-shebang-scripts-are-executable` — ensure shebang scripts are executable
 - `check-symlinks` — check for symlinks which do not point to anything
