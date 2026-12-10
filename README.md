@@ -71,7 +71,7 @@ Plus these extra hooks, not present in upstream:
 - `python-shebang-coding` — add a shebang and a `coding` declaration to Python files that lack one (`--shebang` sets the shebang, default `#!/usr/bin/env python`)
 - `require-signed-commit` — require `commit.gpgsign` to be enabled so every commit is signed (a `commit-msg` hook; backend-agnostic, GPG or SSH)
 - `check-commit-trailer` — require a fixed trailer as the last line of the commit message (`--trailer`, default the Claude Code `Co-Authored-By` line; a `commit-msg` hook)
-- `docs-skip-ci` — require `docs` commit subjects to end with `[skip ci]` (`--type` and `--suffix` override both; a `commit-msg` hook)
+- `docs-skip-ci` — require `docs` commit subjects to end with `[skip ci]` (`--type` and `--suffix` override both; a `commit-msg` hook). The rule only applies when the repository has CI to skip: it passes unless `.github/workflows` contains a `.yml`/`.yaml` file (`--workflow-dir` overrides the directory).
 
 The three `commit-msg` hooks take the message file path as their only filename and exempt `Revert` commits, whose messages git generates.
 
