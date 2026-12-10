@@ -30,6 +30,7 @@ quick-xml = "0.42"
 ruff_python_ast = "0.0.23"
 ruff_python_parser = "0.0.23"
 ruff_text_size = "0.0.23"
+jsonc-parser = "0.34"
 
 [profile.release]
 lto = true

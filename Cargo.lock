@@ -207,6 +207,7 @@ name = "commit-hooks"
 version = "1.2.0"
 dependencies = [
  "clap",
+ "jsonc-parser",
  "quick-xml",
  "regex",
  "ruff_python_ast",
@@ -355,6 +356,12 @@ name = "itoa"
 version = "1.0.18"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8f42a60cbdf9a97f5d2305f08a87dc4e09308d1276d28c869c684d7777685682"
+
+[[package]]
+name = "jsonc-parser"
+version = "0.34.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "37d02357f104f0cb7ef2b2d8c18b814af0350311618e8741ffb201d834fcc3f7"
 
 [[package]]
 name = "libc"

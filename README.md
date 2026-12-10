@@ -40,7 +40,7 @@ All 30 hooks from the upstream `pre-commit-hooks` package:
 - `check-case-conflict` — check for files that would conflict on case-insensitive filesystems
 - `check-docstring-first` — check that a module docstring appears first
 - `check-executables-have-shebangs` — ensure executables have a shebang
-- `check-json` — validate JSON syntax (rejects duplicate keys)
+- `check-json` — validate JSON syntax (rejects duplicate keys); `--jsonc` also accepts comments and trailing commas while keeping every other JSON5-ism rejected
 - `check-merge-conflict` — check for files that contain merge conflict strings
 - `check-shebang-scripts-are-executable` — ensure shebang scripts are executable
 - `check-symlinks` — check for symlinks which do not point to anything
@@ -60,7 +60,7 @@ All 30 hooks from the upstream `pre-commit-hooks` package:
 - `mixed-line-ending` — replace or check mixed line endings
 - `name-tests-test` — verify that test files are named correctly
 - `no-commit-to-branch` — disallow commits to specific branches
-- `pretty-format-json` — set a standard for formatting JSON files
+- `pretty-format-json` — set a standard for formatting JSON files (strict JSON only: rewriting a JSONC file would drop its comments, so use `check-json --jsonc` to validate JSONC)
 - `pre-commit-hooks-removed` — inform about removed hooks
 - `requirements-txt-fixer` — sort entries in requirements.txt
 - `sort-simple-yaml` — sort simple top-level-key YAML files
