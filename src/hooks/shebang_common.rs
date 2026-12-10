@@ -28,7 +28,10 @@ pub fn has_shebang(path: &str) -> bool {
 
 /// Whether a git file-mode marks the entry executable.
 pub fn is_executable_mode(mode: &str) -> bool {
-    mode.chars().rev().take(3).any(|c| EXECUTABLE_VALUES.contains(&c))
+    mode.chars()
+        .rev()
+        .take(3)
+        .any(|c| EXECUTABLE_VALUES.contains(&c))
 }
 
 /// Run `git ls-files -z --stage -- <paths...>` and parse each staged entry.
@@ -44,7 +47,10 @@ pub fn git_ls_files(paths: &[String]) -> Result<Vec<GitLsFile>, crate::util::Cal
             continue;
         };
         let mode = metadata.split_whitespace().next().unwrap_or("").to_owned();
-        files.push(GitLsFile { mode, filename: filename.to_owned() });
+        files.push(GitLsFile {
+            mode,
+            filename: filename.to_owned(),
+        });
     }
     Ok(files)
 }

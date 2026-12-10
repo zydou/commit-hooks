@@ -55,15 +55,15 @@ pub fn run(args: &[String]) -> i32 {
     relevant_files.extend(directories_for(&relevant_files));
 
     // `repo_files` should only hold pre-existing entries for conflict purposes.
-    let existing: HashSet<String> = repo_files
-        .difference(&relevant_files)
-        .cloned()
-        .collect();
+    let existing: HashSet<String> = repo_files.difference(&relevant_files).cloned().collect();
 
     let lower = |s: &HashSet<String>| s.iter().map(|x| x.to_lowercase()).collect::<HashSet<_>>();
 
     // A new file conflicting with an existing file.
-    let mut conflicts: HashSet<String> = lower(&existing).intersection(&lower(&relevant_files)).cloned().collect();
+    let mut conflicts: HashSet<String> = lower(&existing)
+        .intersection(&lower(&relevant_files))
+        .cloned()
+        .collect();
 
     // A new file conflicting with another new file: when a lower-cased name
     // occurs more than once among the relevant files.

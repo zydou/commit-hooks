@@ -121,7 +121,11 @@ fn get_pretty_format(
         value.serialize(&mut ser)?;
     }
     let s = String::from_utf8(buf).unwrap_or_default();
-    let s = if ensure_ascii_flag { ensure_ascii(&s) } else { s };
+    let s = if ensure_ascii_flag {
+        ensure_ascii(&s)
+    } else {
+        s
+    };
     Ok(format!("{s}\n"))
 }
 
@@ -259,23 +263,53 @@ fn diff_opcodes(a: &[&str], b: &[&str]) -> Vec<Op> {
     let (mut i, mut j) = (0usize, 0usize);
     while i < n && j < m {
         if a[i] == b[j] {
-            ops.push(Op { tag: Tag::Equal, i1: i, i2: i + 1, j1: j, j2: j + 1 });
+            ops.push(Op {
+                tag: Tag::Equal,
+                i1: i,
+                i2: i + 1,
+                j1: j,
+                j2: j + 1,
+            });
             i += 1;
             j += 1;
         } else if dp[i + 1][j] >= dp[i][j + 1] {
-            ops.push(Op { tag: Tag::Delete, i1: i, i2: i + 1, j1: j, j2: j });
+            ops.push(Op {
+                tag: Tag::Delete,
+                i1: i,
+                i2: i + 1,
+                j1: j,
+                j2: j,
+            });
             i += 1;
         } else {
-            ops.push(Op { tag: Tag::Insert, i1: i, i2: i, j1: j, j2: j + 1 });
+            ops.push(Op {
+                tag: Tag::Insert,
+                i1: i,
+                i2: i,
+                j1: j,
+                j2: j + 1,
+            });
             j += 1;
         }
     }
     while i < n {
-        ops.push(Op { tag: Tag::Delete, i1: i, i2: i + 1, j1: j, j2: j });
+        ops.push(Op {
+            tag: Tag::Delete,
+            i1: i,
+            i2: i + 1,
+            j1: j,
+            j2: j,
+        });
         i += 1;
     }
     while j < m {
-        ops.push(Op { tag: Tag::Insert, i1: i, i2: i, j1: j, j2: j + 1 });
+        ops.push(Op {
+            tag: Tag::Insert,
+            i1: i,
+            i2: i,
+            j1: j,
+            j2: j + 1,
+        });
         j += 1;
     }
     ops
@@ -290,9 +324,21 @@ fn grouped_opcodes(ops: &[Op], n: usize) -> Vec<Vec<Op>> {
     let mut codes: Vec<Option<Op>> = Vec::new();
     for op in ops {
         if op.tag == Tag::Equal && op.i2 - op.i1 > 2 * n {
-            codes.push(Some(Op { tag: Tag::Equal, i1: op.i1, i2: op.i1 + n, j1: op.j1, j2: op.j1 + n }));
+            codes.push(Some(Op {
+                tag: Tag::Equal,
+                i1: op.i1,
+                i2: op.i1 + n,
+                j1: op.j1,
+                j2: op.j1 + n,
+            }));
             codes.push(None);
-            codes.push(Some(Op { tag: Tag::Equal, i1: op.i2 - n, i2: op.i2, j1: op.j2 - n, j2: op.j2 }));
+            codes.push(Some(Op {
+                tag: Tag::Equal,
+                i1: op.i2 - n,
+                i2: op.i2,
+                j1: op.j2 - n,
+                j2: op.j2,
+            }));
         } else {
             codes.push(Some(*op));
         }
@@ -322,7 +368,9 @@ fn grouped_opcodes(ops: &[Op], n: usize) -> Vec<Vec<Op>> {
 }
 
 pub fn run(args: &[String]) -> i32 {
-    let args = Args::parse_from(std::iter::once("pretty-format-json".to_owned()).chain(args.iter().cloned()));
+    let args = Args::parse_from(
+        std::iter::once("pretty-format-json".to_owned()).chain(args.iter().cloned()),
+    );
 
     let top_keys: Vec<String> = if args.top_keys.is_empty() {
         Vec::new()
@@ -337,7 +385,13 @@ pub fn run(args: &[String]) -> i32 {
         let Ok(contents) = std::fs::read_to_string(json_file) else {
             continue;
         };
-        match get_pretty_format(&contents, &args.indent, ensure_ascii_flag, sort_keys, &top_keys) {
+        match get_pretty_format(
+            &contents,
+            &args.indent,
+            ensure_ascii_flag,
+            sort_keys,
+            &top_keys,
+        ) {
             Err(_) => {
                 println!("Input File {json_file} is not a valid JSON, consider using check-json");
                 status = 1;
@@ -371,7 +425,14 @@ mod tests {
 
     #[test]
     fn top_keys_hoisted() {
-        let pretty = get_pretty_format(r#"{"b":1,"a":2,"keep":3}"#, "2", true, true, &["keep".to_owned()]).unwrap();
+        let pretty = get_pretty_format(
+            r#"{"b":1,"a":2,"keep":3}"#,
+            "2",
+            true,
+            true,
+            &["keep".to_owned()],
+        )
+        .unwrap();
         assert_eq!(pretty, "{\n  \"keep\": 3,\n  \"a\": 2,\n  \"b\": 1\n}\n");
     }
 

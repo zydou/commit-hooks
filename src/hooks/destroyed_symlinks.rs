@@ -21,7 +21,9 @@ struct Args {
 
 /// Returns the paths that were symlinks in HEAD but are now regular files with
 /// the link target as their content.
-fn find_destroyed_symlinks(files: &[String]) -> Result<Vec<String>, crate::util::CalledProcessError> {
+fn find_destroyed_symlinks(
+    files: &[String],
+) -> Result<Vec<String>, crate::util::CalledProcessError> {
     let mut destroyed = Vec::new();
     if files.is_empty() {
         return Ok(destroyed);
@@ -75,7 +77,9 @@ fn find_destroyed_symlinks(files: &[String]) -> Result<Vec<String>, crate::util:
 }
 
 pub fn run(args: &[String]) -> i32 {
-    let args = Args::parse_from(std::iter::once("destroyed-symlinks".to_owned()).chain(args.iter().cloned()));
+    let args = Args::parse_from(
+        std::iter::once("destroyed-symlinks".to_owned()).chain(args.iter().cloned()),
+    );
 
     let destroyed = match find_destroyed_symlinks(&args.filenames) {
         Ok(d) => d,

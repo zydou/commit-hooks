@@ -11,7 +11,11 @@ use serde::Deserialize;
 #[command(about = "Check that YAML files parse as valid YAML.")]
 struct Args {
     /// Accept YAML files using multi-document syntax.
-    #[arg(short = 'm', long = "multi", visible_alias = "allow-multiple-documents")]
+    #[arg(
+        short = 'm',
+        long = "multi",
+        visible_alias = "allow-multiple-documents"
+    )]
     multi: bool,
 
     /// Parse for syntax only, enabling extensions/unsafe constructs.
@@ -24,7 +28,8 @@ struct Args {
 }
 
 pub fn run(args: &[String]) -> i32 {
-    let args = Args::parse_from(std::iter::once("check-yaml".to_owned()).chain(args.iter().cloned()));
+    let args =
+        Args::parse_from(std::iter::once("check-yaml".to_owned()).chain(args.iter().cloned()));
     let multi = args.multi || args.unsafe_;
 
     let mut retval = 0;

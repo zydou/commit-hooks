@@ -58,9 +58,15 @@ fn check_filename(filename: &str, patterns: &[Regex]) -> i32 {
 }
 
 pub fn run(args: &[String]) -> i32 {
-    let args = Args::parse_from(std::iter::once("check-vcs-permalinks".to_owned()).chain(args.iter().cloned()));
+    let args = Args::parse_from(
+        std::iter::once("check-vcs-permalinks".to_owned()).chain(args.iter().cloned()),
+    );
 
-    let patterns: Vec<Regex> = args.additional_github_domains.iter().map(|d| get_pattern(d)).collect();
+    let patterns: Vec<Regex> = args
+        .additional_github_domains
+        .iter()
+        .map(|d| get_pattern(d))
+        .collect();
 
     let mut retv = 0;
     for filename in &args.filenames {

@@ -5,9 +5,9 @@
 //! parser instead, so the traceback body necessarily differs, but the contract
 //! is identical: a file that does not parse is reported and fails the hook.
 
+use crate::util::line_col;
 use clap::Parser;
 use ruff_python_parser::parse_module;
-use crate::util::line_col;
 
 #[derive(Parser)]
 #[command(about = "Checks that all your Python files parse.")]
@@ -16,7 +16,8 @@ struct Args {
 }
 
 pub fn run(args: &[String]) -> i32 {
-    let args = Args::parse_from(std::iter::once("check-ast".to_owned()).chain(args.iter().cloned()));
+    let args =
+        Args::parse_from(std::iter::once("check-ast".to_owned()).chain(args.iter().cloned()));
 
     let mut retval = 0;
     for filename in &args.filenames {

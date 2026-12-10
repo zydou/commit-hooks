@@ -53,18 +53,35 @@ impl<'de> Visitor<'de> for DupVisitor {
 
     // JSON scalars carry no keys; accept them unchanged. serde_json routes
     // numbers to i64/u64/f64 and strings to the borrowed/owned `visit_*_str`.
-    fn visit_bool<E: serde::de::Error>(self, _v: bool) -> Result<Self::Value, E> { Ok(()) }
-    fn visit_i64<E: serde::de::Error>(self, _v: i64) -> Result<Self::Value, E> { Ok(()) }
-    fn visit_u64<E: serde::de::Error>(self, _v: u64) -> Result<Self::Value, E> { Ok(()) }
-    fn visit_f64<E: serde::de::Error>(self, _v: f64) -> Result<Self::Value, E> { Ok(()) }
-    fn visit_str<E: serde::de::Error>(self, _v: &str) -> Result<Self::Value, E> { Ok(()) }
-    fn visit_borrowed_str<E: serde::de::Error>(self, _v: &str) -> Result<Self::Value, E> { Ok(()) }
-    fn visit_string<E: serde::de::Error>(self, _v: String) -> Result<Self::Value, E> { Ok(()) }
-    fn visit_unit<E: serde::de::Error>(self) -> Result<Self::Value, E> { Ok(()) }
+    fn visit_bool<E: serde::de::Error>(self, _v: bool) -> Result<Self::Value, E> {
+        Ok(())
+    }
+    fn visit_i64<E: serde::de::Error>(self, _v: i64) -> Result<Self::Value, E> {
+        Ok(())
+    }
+    fn visit_u64<E: serde::de::Error>(self, _v: u64) -> Result<Self::Value, E> {
+        Ok(())
+    }
+    fn visit_f64<E: serde::de::Error>(self, _v: f64) -> Result<Self::Value, E> {
+        Ok(())
+    }
+    fn visit_str<E: serde::de::Error>(self, _v: &str) -> Result<Self::Value, E> {
+        Ok(())
+    }
+    fn visit_borrowed_str<E: serde::de::Error>(self, _v: &str) -> Result<Self::Value, E> {
+        Ok(())
+    }
+    fn visit_string<E: serde::de::Error>(self, _v: String) -> Result<Self::Value, E> {
+        Ok(())
+    }
+    fn visit_unit<E: serde::de::Error>(self) -> Result<Self::Value, E> {
+        Ok(())
+    }
 }
 
 pub fn run(args: &[String]) -> i32 {
-    let args = Args::parse_from(std::iter::once("check-json".to_owned()).chain(args.iter().cloned()));
+    let args =
+        Args::parse_from(std::iter::once("check-json".to_owned()).chain(args.iter().cloned()));
 
     let mut retval = 0;
     for filename in &args.filenames {

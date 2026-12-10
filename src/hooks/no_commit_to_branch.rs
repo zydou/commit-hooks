@@ -8,7 +8,7 @@ use clap::Parser;
 use regex::Regex;
 use std::collections::HashSet;
 
-use crate::util::{cmd_output, CalledProcessError};
+use crate::util::{CalledProcessError, cmd_output};
 
 #[derive(Parser)]
 #[command(about = "Disallow commits to specific branches.")]
@@ -32,7 +32,10 @@ fn is_on_branch(protected: &HashSet<String>, patterns: &[Regex]) -> bool {
     };
     let chunks: Vec<&str> = ref_name.trim().split('/').collect();
     let branch_name = chunks.iter().skip(2).copied().collect::<Vec<_>>().join("/");
-    protected.contains(&branch_name) || patterns.iter().any(|re| is_match_at_start(re, &branch_name))
+    protected.contains(&branch_name)
+        || patterns
+            .iter()
+            .any(|re| is_match_at_start(re, &branch_name))
 }
 
 /// Equivalent of Python's `re.match`: the pattern must match starting at the

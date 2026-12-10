@@ -1,19 +1,10 @@
 # commit-hooks
 
-Out-of-the-box [pre-commit](https://pre-commit.com) hooks, re-implemented in
-Rust as a single self-contained binary. This is a drop-in replacement for the
-reference [`pre-commit-hooks`](https://github.com/pre-commit/pre-commit-hooks)
-package: instead of needing a Python interpreter, you drop in one `commit-hooks`
-executable and reference it directly from your `.pre-commit-config.yaml`.
+Out-of-the-box [pre-commit](https://pre-commit.com) hooks, re-implemented in Rust as a single self-contained binary. This is a drop-in replacement for the reference [`pre-commit-hooks`](https://github.com/pre-commit/pre-commit-hooks) package: instead of needing a Python interpreter, you drop in one `commit-hooks` executable and reference it directly from your `.pre-commit-config.yaml`.
 
 ## Why
 
-The upstream hooks are Python and require a working Python interpreter at
-pre-commit time. This project compiles to a single self-contained `commit-hooks`
-binary with no runtime dependencies, so it starts instantly and can be
-committed/installed anywhere without a Python toolchain. Releases ship
-pre-built binaries for Linux (gnu and musl) and macOS, on both x86_64 and
-arm64 — see [Building](#building).
+The upstream hooks are Python and require a working Python interpreter at pre-commit time. This project compiles to a single self-contained `commit-hooks` binary with no runtime dependencies, so it starts instantly and can be committed/installed anywhere without a Python toolchain. Releases ship pre-built binaries for Linux (gnu and musl) and macOS, on both x86_64 and arm64 — see [Building](#building).
 
 ## Usage
 
@@ -75,29 +66,29 @@ All 30 hooks from the upstream `pre-commit-hooks` package:
 - `sort-simple-yaml` — sort simple top-level-key YAML files
 - `trailing-whitespace` — trim trailing whitespace
 
-Plus this extra hook, not present in upstream:
+Plus these extra hooks, not present in upstream:
 
 - `python-shebang-coding` — add a shebang and a `coding` declaration to Python files that lack one (`--shebang` sets the shebang, default `#!/usr/bin/env python`)
+- `require-signed-commit` — require `commit.gpgsign` to be enabled so every commit is signed (a `commit-msg` hook; backend-agnostic, GPG or SSH)
+- `check-commit-trailer` — require a fixed trailer as the last line of the commit message (`--trailer`, default the Claude Code `Co-Authored-By` line; a `commit-msg` hook)
+- `docs-skip-ci` — require `docs` commit subjects to end with `[skip ci]` (`--type` and `--suffix` override both; a `commit-msg` hook)
+
+The three `commit-msg` hooks take the message file path as their only filename and exempt `Revert` commits, whose messages git generates.
 
 ## Building
 
-CI builds a release binary for every supported target and attaches it to a
-GitHub Release. Every push publishes to the rolling `nightly` release; pushing a
-`v*` tag releases to that tag. Grab the archive for your target:
+CI builds a release binary for every supported target and attaches it to a GitHub Release. Every push publishes to the rolling `nightly` release; pushing a `v*` tag releases to that tag. Grab the archive for your target:
 
-| Target | Platform |
-| --- | --- |
-| `x86_64-unknown-linux-gnu` | Linux, x86_64, glibc |
-| `x86_64-unknown-linux-musl` | Linux, x86_64, statically linked |
-| `aarch64-unknown-linux-gnu` | Linux, arm64, glibc |
+| Target                       | Platform |
+| ---------------------------- | -------- |
+| `x86_64-unknown-linux-gnu`   | Linux, x86_64, glibc |
+| `x86_64-unknown-linux-musl`  | Linux, x86_64, statically linked |
+| `aarch64-unknown-linux-gnu`  | Linux, arm64, glibc |
 | `aarch64-unknown-linux-musl` | Linux, arm64, statically linked |
-| `x86_64-apple-darwin` | macOS, Intel |
-| `aarch64-apple-darwin` | macOS, Apple silicon |
+| `x86_64-apple-darwin`        | macOS, Intel |
+| `aarch64-apple-darwin`       | macOS, Apple silicon |
 
-Each archive is named `commit-hooks-<target>.tar.xz` and contains the
-`commit-hooks` binary. Linux targets are cross-compiled with
-[cross-rs](https://github.com/cross-rs/cross) from a fixed toolchain image;
-the macOS targets build natively on matching runners.
+Each archive is named `commit-hooks-<target>.tar.xz` and contains the `commit-hooks` binary. Linux targets are cross-compiled with [cross-rs](https://github.com/cross-rs/cross) from a fixed toolchain image; the macOS targets build natively on matching runners.
 
 To build from source instead:
 
@@ -112,8 +103,7 @@ cross build --release --target x86_64-unknown-linux-musl
 ## Development
 
 - `cargo test` runs the unit tests.
-- Each hook lives in `src/hooks/<name>.rs` and exposes `run(args) -> i32`,
-  mirroring the upstream per-module `main(argv) -> int`.
+- Each hook lives in `src/hooks/<name>.rs` and exposes `run(args) -> i32`, mirroring the upstream per-module `main(argv) -> int`.
 
 ## License
 

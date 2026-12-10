@@ -26,19 +26,28 @@ struct Args {
 
 /// Extra credential files named by environment variables.
 fn cred_files_from_env() -> Vec<String> {
-    ["AWS_CONFIG_FILE", "AWS_CREDENTIAL_FILE", "AWS_SHARED_CREDENTIALS_FILE", "BOTO_CONFIG"]
-        .iter()
-        .filter_map(|v| std::env::var(v).ok())
-        .collect()
+    [
+        "AWS_CONFIG_FILE",
+        "AWS_CREDENTIAL_FILE",
+        "AWS_SHARED_CREDENTIALS_FILE",
+        "BOTO_CONFIG",
+    ]
+    .iter()
+    .filter_map(|v| std::env::var(v).ok())
+    .collect()
 }
 
 /// AWS secrets exported as environment variables.
 fn secrets_from_env() -> HashSet<String> {
-    ["AWS_SECRET_ACCESS_KEY", "AWS_SECURITY_TOKEN", "AWS_SESSION_TOKEN"]
-        .iter()
-        .filter_map(|v| std::env::var(v).ok())
-        .filter(|v| !v.is_empty())
-        .collect()
+    [
+        "AWS_SECRET_ACCESS_KEY",
+        "AWS_SECURITY_TOKEN",
+        "AWS_SESSION_TOKEN",
+    ]
+    .iter()
+    .filter_map(|v| std::env::var(v).ok())
+    .filter(|v| !v.is_empty())
+    .collect()
 }
 
 /// Minimal INI parse: return all values whose key is one of the AWS secret keys.
@@ -50,11 +59,19 @@ fn secrets_from_file(path: &str) -> HashSet<String> {
     let Ok(text) = std::fs::read_to_string(&expanded) else {
         return HashSet::new();
     };
-    let wanted = ["aws_secret_access_key", "aws_security_token", "aws_session_token"];
+    let wanted = [
+        "aws_secret_access_key",
+        "aws_security_token",
+        "aws_session_token",
+    ];
     let mut keys = HashSet::new();
     for line in text.lines() {
         let line = line.trim();
-        if line.is_empty() || line.starts_with('#') || line.starts_with(';') || line.starts_with('[') {
+        if line.is_empty()
+            || line.starts_with('#')
+            || line.starts_with(';')
+            || line.starts_with('[')
+        {
             continue;
         }
         let Some((key, value)) = line.split_once(['=', ':']) else {
@@ -154,7 +171,10 @@ mod tests {
         // SAFETY: single-threaded test; setting a unique env var for the check.
         unsafe { std::env::set_var("AWS_SECRET_ACCESS_KEY", secret) };
         let path = crate::util::write_temp_file(secret.as_bytes());
-        let bad = check_file_for_aws_keys(&[path.to_string_lossy().into_owned()], &std::iter::once(secret.to_owned()).collect());
+        let bad = check_file_for_aws_keys(
+            &[path.to_string_lossy().into_owned()],
+            &std::iter::once(secret.to_owned()).collect(),
+        );
         assert_eq!(bad.len(), 1);
         assert_eq!(bad[0].1, "wJal************************");
         unsafe { std::env::remove_var("AWS_SECRET_ACCESS_KEY") };
@@ -164,7 +184,10 @@ mod tests {
     fn clean_file_passes() {
         let secret = "someSecretValue123456";
         let path = crate::util::write_temp_file(b"nothing to see here");
-        let bad = check_file_for_aws_keys(&[path.to_string_lossy().into_owned()], &std::iter::once(secret.to_owned()).collect());
+        let bad = check_file_for_aws_keys(
+            &[path.to_string_lossy().into_owned()],
+            &std::iter::once(secret.to_owned()).collect(),
+        );
         assert!(bad.is_empty());
     }
 

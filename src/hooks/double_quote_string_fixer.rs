@@ -6,7 +6,7 @@
 
 use clap::Parser;
 use ruff_python_ast::token::TokenKind;
-use ruff_python_parser::{lexer::lex, Mode};
+use ruff_python_parser::{Mode, lexer::lex};
 
 #[derive(Parser)]
 #[command(about = "Fixes strings that use double quotes to use single quotes.")]
@@ -76,7 +76,9 @@ fn fix_strings(contents: &str) -> String {
 }
 
 pub fn run(args: &[String]) -> i32 {
-    let args = Args::parse_from(std::iter::once("double-quote-string-fixer".to_owned()).chain(args.iter().cloned()));
+    let args = Args::parse_from(
+        std::iter::once("double-quote-string-fixer".to_owned()).chain(args.iter().cloned()),
+    );
 
     let mut retv = 0;
     for filename in &args.filenames {
@@ -117,13 +119,19 @@ mod tests {
     #[test]
     fn keeps_escaped_quote() {
         // Escaped quote in the meat -> left as a double-quoted string.
-        assert_eq!(fix_strings("a = \"say \\\"hi\\\"\"\n"), "a = \"say \\\"hi\\\"\"\n");
+        assert_eq!(
+            fix_strings("a = \"say \\\"hi\\\"\"\n"),
+            "a = \"say \\\"hi\\\"\"\n"
+        );
     }
 
     #[test]
     fn leaves_fstrings_alone() {
         // The f-string stays; the plain string after it is fixed.
-        assert_eq!(fix_strings("f\"{x}\"\nb = \"plain\"\n"), "f\"{x}\"\nb = 'plain'\n");
+        assert_eq!(
+            fix_strings("f\"{x}\"\nb = \"plain\"\n"),
+            "f\"{x}\"\nb = 'plain'\n"
+        );
     }
 
     #[test]
@@ -141,6 +149,9 @@ mod tests {
 
     #[test]
     fn docstring_is_fixed() {
-        assert_eq!(fix_strings("\"docstring\"\nx=\"y\"\n"), "'docstring'\nx='y'\n");
+        assert_eq!(
+            fix_strings("\"docstring\"\nx=\"y\"\n"),
+            "'docstring'\nx='y'\n"
+        );
     }
 }

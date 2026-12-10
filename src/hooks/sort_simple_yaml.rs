@@ -78,7 +78,9 @@ fn first_key(lines: &[String]) -> String {
 }
 
 pub fn run(args: &[String]) -> i32 {
-    let args = Args::parse_from(std::iter::once("sort-simple-yaml".to_owned()).chain(args.iter().cloned()));
+    let args = Args::parse_from(
+        std::iter::once("sort-simple-yaml".to_owned()).chain(args.iter().cloned()),
+    );
 
     let mut retval = 0;
     for filename in &args.filenames {

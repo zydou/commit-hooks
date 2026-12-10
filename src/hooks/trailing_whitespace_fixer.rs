@@ -146,7 +146,10 @@ pub fn run(args: &[String]) -> i32 {
         let md = all_markdown || md_exts.iter().any(|e| e == extension);
 
         let lines = split_lines_keepends(&data);
-        let new: Vec<u8> = lines.iter().flat_map(|l| process_line(l, md, chars)).collect();
+        let new: Vec<u8> = lines
+            .iter()
+            .flat_map(|l| process_line(l, md, chars))
+            .collect();
         if new != data {
             if std::fs::write(filename, &new).is_ok() {
                 println!("Fixing {filename}");

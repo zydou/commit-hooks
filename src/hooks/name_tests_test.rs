@@ -38,7 +38,8 @@ fn pattern_for(args: &Args) -> &'static str {
 }
 
 pub fn run(args: &[String]) -> i32 {
-    let args = Args::parse_from(std::iter::once("name-tests-test".to_owned()).chain(args.iter().cloned()));
+    let args =
+        Args::parse_from(std::iter::once("name-tests-test".to_owned()).chain(args.iter().cloned()));
     let pattern = pattern_for(&args);
     let reg = Regex::new(pattern).expect("valid pattern");
 
@@ -75,8 +76,14 @@ mod tests {
 
     #[test]
     fn test_first_convention() {
-        assert_eq!(run(&["--pytest-test-first".to_owned(), "test_foo.py".to_owned()]), 0);
-        assert_eq!(run(&["--pytest-test-first".to_owned(), "foo_test.py".to_owned()]), 1);
+        assert_eq!(
+            run(&["--pytest-test-first".to_owned(), "test_foo.py".to_owned()]),
+            0
+        );
+        assert_eq!(
+            run(&["--pytest-test-first".to_owned(), "foo_test.py".to_owned()]),
+            1
+        );
     }
 
     #[test]

@@ -77,7 +77,9 @@ fn sort_file_contents(before: &[u8], ignore_case: bool, unique: bool) -> (Vec<u8
 }
 
 pub fn run(args: &[String]) -> i32 {
-    let args = Args::parse_from(std::iter::once("file-contents-sorter".to_owned()).chain(args.iter().cloned()));
+    let args = Args::parse_from(
+        std::iter::once("file-contents-sorter".to_owned()).chain(args.iter().cloned()),
+    );
 
     let mut retv = 0;
     for filename in &args.filenames {

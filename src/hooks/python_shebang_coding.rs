@@ -62,11 +62,19 @@ fn get_expected_contents(
     second_line: &str,
     mut rest: String,
 ) -> ExpectedContents {
-    let ending = if first_line.ends_with("\r\n") { "\r\n" } else { "\n" };
+    let ending = if first_line.ends_with("\r\n") {
+        "\r\n"
+    } else {
+        "\n"
+    };
 
     let (shebang, shebang_status, potential_coding) = if first_line.starts_with("#!") {
         // Already has a shebang: a coding declaration would be on the second line.
-        (strip_terminator(first_line).to_owned(), true, second_line.to_owned())
+        (
+            strip_terminator(first_line).to_owned(),
+            true,
+            second_line.to_owned(),
+        )
     } else {
         // No shebang: the first line is the potential coding line, and the second
         // line is folded back into the rest of the file.
@@ -202,7 +210,10 @@ mod tests {
     fn adds_shebang_and_coding_to_plain_file() {
         let (rc, out) = run_case("plain", "x = 1\n");
         assert_eq!(rc, 1);
-        assert_eq!(out, "#!/usr/bin/env python\n# -*- coding: utf-8 -*-\nx = 1\n");
+        assert_eq!(
+            out,
+            "#!/usr/bin/env python\n# -*- coding: utf-8 -*-\nx = 1\n"
+        );
     }
 
     #[test]
@@ -224,7 +235,10 @@ mod tests {
     fn shebang_only_gets_coding() {
         let (rc, out) = run_case("shebangonly", "#!/usr/bin/env python\nx = 1\n");
         assert_eq!(rc, 1);
-        assert_eq!(out, "#!/usr/bin/env python\n# -*- coding: utf-8 -*-\nx = 1\n");
+        assert_eq!(
+            out,
+            "#!/usr/bin/env python\n# -*- coding: utf-8 -*-\nx = 1\n"
+        );
     }
 
     #[test]
@@ -267,23 +281,36 @@ mod tests {
         // `\r\n` is translated to `\n` on read, so the result uses `\n`.
         let (rc, out) = run_case("crlf", "x = 1\r\ny = 2\r\n");
         assert_eq!(rc, 1);
-        assert_eq!(out, "#!/usr/bin/env python\n# -*- coding: utf-8 -*-\nx = 1\ny = 2\n");
+        assert_eq!(
+            out,
+            "#!/usr/bin/env python\n# -*- coding: utf-8 -*-\nx = 1\ny = 2\n"
+        );
     }
 
     #[test]
     fn custom_shebang_is_written() {
         let path = temp_path("customshebang");
         fs::write(&path, "x = 1\n").unwrap();
-        let rc = run(&[path.clone(), "--shebang".to_owned(), "#!/usr/bin/env python3".to_owned()]);
+        let rc = run(&[
+            path.clone(),
+            "--shebang".to_owned(),
+            "#!/usr/bin/env python3".to_owned(),
+        ]);
         assert_eq!(rc, 1);
         let out = fs::read_to_string(&path).unwrap();
-        assert_eq!(out, "#!/usr/bin/env python3\n# -*- coding: utf-8 -*-\nx = 1\n");
+        assert_eq!(
+            out,
+            "#!/usr/bin/env python3\n# -*- coding: utf-8 -*-\nx = 1\n"
+        );
         let _ = fs::remove_file(&path);
     }
 
     #[test]
     fn custom_coding_line_is_kept_verbatim() {
-        let (rc, out) = run_case("customcoding", "#!/usr/bin/env python3\n# coding: latin-1\nx=1\n");
+        let (rc, out) = run_case(
+            "customcoding",
+            "#!/usr/bin/env python3\n# coding: latin-1\nx=1\n",
+        );
         assert_eq!(rc, 0);
         assert_eq!(out, "#!/usr/bin/env python3\n# coding: latin-1\nx=1\n");
     }

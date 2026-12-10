@@ -46,13 +46,9 @@ pub fn run(args: &[String]) -> i32 {
     );
 
     // When the FS doesn't track the executable bit we must consult git's index.
-    let fs_tracks_exec_bit = crate::util::cmd_output(
-        "git",
-        &["config", "core.fileMode"],
-        None,
-    )
-    .map(|s| s.trim().to_owned())
-    .unwrap_or_default();
+    let fs_tracks_exec_bit = crate::util::cmd_output("git", &["config", "core.fileMode"], None)
+        .map(|s| s.trim().to_owned())
+        .unwrap_or_default();
     if fs_tracks_exec_bit == "false" {
         return check_git_filemode(&args.filenames);
     }

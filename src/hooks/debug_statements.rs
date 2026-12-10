@@ -4,13 +4,13 @@
 //! debuggers, plus any `breakpoint()` call, reporting each as
 //! `file:line:col: <name> imported|called`.
 
+use crate::util::line_col;
 use clap::Parser;
 use ruff_python_ast::visitor::Visitor;
 use ruff_python_ast::{Expr, Stmt};
 use ruff_python_parser::parse_module;
 use ruff_text_size::Ranged;
 use std::collections::HashSet;
-use crate::util::line_col;
 
 #[derive(Parser)]
 #[command(about = "Checks for debugger imports and py37+ breakpoint() calls.")]
@@ -124,13 +124,18 @@ fn check_file(filename: &str) -> i32 {
     visitor.visit_body(&parsed.syntax().body);
 
     for bp in &visitor.breakpoints {
-        println!("{filename}:{0}:{1}: {2} {3}", bp.line, bp.col, bp.name, bp.reason);
+        println!(
+            "{filename}:{0}:{1}: {2} {3}",
+            bp.line, bp.col, bp.name, bp.reason
+        );
     }
     i32::from(!visitor.breakpoints.is_empty())
 }
 
 pub fn run(args: &[String]) -> i32 {
-    let args = Args::parse_from(std::iter::once("debug-statements".to_owned()).chain(args.iter().cloned()));
+    let args = Args::parse_from(
+        std::iter::once("debug-statements".to_owned()).chain(args.iter().cloned()),
+    );
 
     let mut retv = 0;
     for filename in &args.filenames {
@@ -157,7 +162,12 @@ mod tests {
         visitor
             .breakpoints
             .iter()
-            .map(|bp| format!("{name}:{0}:{1}: {2} {3}", bp.line, bp.col, bp.name, bp.reason))
+            .map(|bp| {
+                format!(
+                    "{name}:{0}:{1}: {2} {3}",
+                    bp.line, bp.col, bp.name, bp.reason
+                )
+            })
             .collect()
     }
 

@@ -58,7 +58,10 @@ pub fn run(args: &[String]) -> i32 {
             for pattern in CONFLICT_PATTERNS {
                 if line.starts_with(pattern) {
                     let marker = String::from_utf8_lossy(pattern).trim_end().to_owned();
-                    println!("{filename}:{}: Merge conflict string '{marker}' found", i + 1);
+                    println!(
+                        "{filename}:{}: Merge conflict string '{marker}' found",
+                        i + 1
+                    );
                     retcode = 1;
                 }
             }

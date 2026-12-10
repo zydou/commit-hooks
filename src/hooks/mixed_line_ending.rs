@@ -121,7 +121,9 @@ fn fix_filename(filename: &str, fix: &str) -> i32 {
 }
 
 pub fn run(args: &[String]) -> i32 {
-    let args = Args::parse_from(std::iter::once("mixed-line-ending".to_owned()).chain(args.iter().cloned()));
+    let args = Args::parse_from(
+        std::iter::once("mixed-line-ending".to_owned()).chain(args.iter().cloned()),
+    );
 
     let mut retv = 0;
     for filename in &args.filenames {

@@ -3,10 +3,10 @@
 //! A "docstring" is any string token starting at column 0. The hook fails when
 //! there is more than one such string, or when one appears after real code.
 
+use crate::util::line_col;
 use clap::Parser;
 use ruff_python_ast::token::TokenKind;
-use ruff_python_parser::{lexer::lex, Mode};
-use crate::util::line_col;
+use ruff_python_parser::{Mode, lexer::lex};
 
 #[derive(Parser)]
 #[command(about = "Checks that a module has a single docstring at the top of the file.")]
@@ -18,7 +18,10 @@ struct Args {
 fn is_non_code(kind: TokenKind) -> bool {
     matches!(
         kind,
-        TokenKind::Comment | TokenKind::Newline | TokenKind::NonLogicalNewline | TokenKind::EndOfFile
+        TokenKind::Comment
+            | TokenKind::Newline
+            | TokenKind::NonLogicalNewline
+            | TokenKind::EndOfFile
     )
 }
 
@@ -60,7 +63,9 @@ fn check_docstring_first(source: &str, filename: &str) -> i32 {
 }
 
 pub fn run(args: &[String]) -> i32 {
-    let args = Args::parse_from(std::iter::once("check-docstring-first".to_owned()).chain(args.iter().cloned()));
+    let args = Args::parse_from(
+        std::iter::once("check-docstring-first".to_owned()).chain(args.iter().cloned()),
+    );
 
     let mut retv = 0;
     for filename in &args.filenames {
@@ -93,7 +98,10 @@ mod tests {
 
     #[test]
     fn multiple_docstrings_fail() {
-        assert_eq!(check_docstring_first("\"\"\"a\"\"\"\n\"\"\"b\"\"\"\n", "f.py"), 1);
+        assert_eq!(
+            check_docstring_first("\"\"\"a\"\"\"\n\"\"\"b\"\"\"\n", "f.py"),
+            1
+        );
     }
 
     #[test]

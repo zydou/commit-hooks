@@ -4,13 +4,13 @@
 //! A `dict()` call with keyword arguments (`dict(a=1)`) is allowed by default
 //! since it cannot be written as a plain literal.
 
+use crate::util::line_col;
 use clap::Parser;
 use ruff_python_ast::visitor::Visitor;
 use ruff_python_ast::{Expr, Stmt};
 use ruff_python_parser::parse_module;
 use ruff_text_size::Ranged;
 use std::collections::HashSet;
-use crate::util::line_col;
 
 #[derive(Parser)]
 #[command(about = "Checks for builtin types that can be written as literals.")]
@@ -84,7 +84,11 @@ impl Visitor<'_> for VisitorImpl<'_> {
     }
 }
 
-fn check_file(filename: &str, ignore: &HashSet<String>, allow_dict_kwargs: bool) -> (Vec<Call>, bool) {
+fn check_file(
+    filename: &str,
+    ignore: &HashSet<String>,
+    allow_dict_kwargs: bool,
+) -> (Vec<Call>, bool) {
     let Ok(source) = std::fs::read_to_string(filename) else {
         return (Vec::new(), false);
     };
@@ -111,7 +115,9 @@ fn check_file(filename: &str, ignore: &HashSet<String>, allow_dict_kwargs: bool)
 }
 
 pub fn run(args: &[String]) -> i32 {
-    let args = Args::parse_from(std::iter::once("check-builtin-literals".to_owned()).chain(args.iter().cloned()));
+    let args = Args::parse_from(
+        std::iter::once("check-builtin-literals".to_owned()).chain(args.iter().cloned()),
+    );
 
     let ignore: HashSet<String> = args.ignore.into_iter().collect();
     // `dict(**kwargs)` is allowed unless explicitly disabled; `--allow-dict-kwargs`
@@ -130,7 +136,10 @@ pub fn run(args: &[String]) -> i32 {
                 .find(|(n, _)| *n == call.name)
                 .map(|(_, l)| *l)
                 .unwrap_or("");
-            println!("{filename}:{0}:{1}: replace {2}() with {literal}", call.line, call.column, call.name);
+            println!(
+                "{filename}:{0}:{1}: replace {2}() with {literal}",
+                call.line, call.column, call.name
+            );
         }
     }
     rc

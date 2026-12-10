@@ -25,6 +25,9 @@ mod tests {
     #[test]
     fn formats_message_and_fails() {
         // We only assert the return code here; the message goes to stderr.
-        assert_eq!(run(&["old".to_owned(), "new".to_owned(), "http://x".to_owned()]), 1);
+        assert_eq!(
+            run(&["old".to_owned(), "new".to_owned(), "http://x".to_owned()]),
+            1
+        );
     }
 }

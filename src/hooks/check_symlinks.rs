@@ -10,7 +10,8 @@ struct Args {
 }
 
 pub fn run(args: &[String]) -> i32 {
-    let args = Args::parse_from(std::iter::once("check-symlinks".to_owned()).chain(args.iter().cloned()));
+    let args =
+        Args::parse_from(std::iter::once("check-symlinks".to_owned()).chain(args.iter().cloned()));
 
     let mut retv = 0;
     for filename in &args.filenames {

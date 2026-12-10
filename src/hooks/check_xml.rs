@@ -4,8 +4,8 @@
 //! memory; any parse error is reported per-file.
 
 use clap::Parser;
-use std::io::Cursor;
 use quick_xml::Reader;
+use std::io::Cursor;
 
 #[derive(Parser)]
 #[command(about = "Check that XML files are well-formed.")]
@@ -29,7 +29,8 @@ fn is_well_formed(bytes: &[u8]) -> Result<(), String> {
 }
 
 pub fn run(args: &[String]) -> i32 {
-    let args = Args::parse_from(std::iter::once("check-xml".to_owned()).chain(args.iter().cloned()));
+    let args =
+        Args::parse_from(std::iter::once("check-xml".to_owned()).chain(args.iter().cloned()));
 
     let mut retval = 0;
     for filename in &args.filenames {

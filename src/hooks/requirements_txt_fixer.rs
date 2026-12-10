@@ -110,7 +110,10 @@ fn fix_requirements(before_lines: &[Vec<u8>]) -> (Vec<u8>, i32) {
     let mut requirements: Vec<Requirement> = Vec::new();
     for line in &before {
         if requirements.is_empty() || requirements.last().unwrap().is_complete() {
-            requirements.push(Requirement { value: None, comments: Vec::new() });
+            requirements.push(Requirement {
+                value: None,
+                comments: Vec::new(),
+            });
         }
         let is_first = requirements.len() == 1;
         let last = requirements.last_mut().unwrap();
@@ -143,7 +146,13 @@ fn fix_requirements(before_lines: &[Vec<u8>]) -> (Vec<u8>, i32) {
             && r.value.as_deref() != Some(&b"pkg_resources==0.0.0\n"[..])
     });
 
-    requirements.sort_by(|a, b| if req_lt(a, b) { std::cmp::Ordering::Less } else { std::cmp::Ordering::Greater });
+    requirements.sort_by(|a, b| {
+        if req_lt(a, b) {
+            std::cmp::Ordering::Less
+        } else {
+            std::cmp::Ordering::Greater
+        }
+    });
 
     let mut after: Vec<u8> = Vec::new();
     let mut prev: Option<Vec<u8>> = None;
