@@ -38,7 +38,7 @@ Checks over staged files:
 Commit-message checks:
 
 - `require-signed-commit` — require `commit.gpgsign` to be enabled so every commit is signed (backend-agnostic, GPG or SSH)
-- `check-commit-trailer` — require a fixed trailer as the last line of the commit message (`--trailer`, default the Claude Code `Co-Authored-By` line)
+- `check-commit-trailer` — require a fixed trailer as the last line of the commit message (`--trailer`, default the Claude Code `Co-Authored-By` line); `--add` appends it when missing instead of failing
 - `docs-skip-ci` — require `docs` commit subjects to end with `[skip ci]` (`--type` and `--suffix` override both). The rule only applies when the repository has CI to skip: it passes unless `.github/workflows` contains a `.yml`/`.yaml` file (`--workflow-dir` overrides the directory).
 
 The three `commit-msg` hooks take the message file path as their only filename and exempt `Revert` commits, whose messages git generates.
