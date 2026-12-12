@@ -1,6 +1,6 @@
 [package]
 name = "commit-hooks"
-version = "2.0.0"
+version = "2.1.0"
 edition = "2024"
 description = "Personal git hook checks as a single self-contained Rust binary: commit-message rules and file checks for a global git hook"
 license = "MIT"
