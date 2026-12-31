@@ -11,6 +11,7 @@ pub mod check_added_large_files;
 pub mod check_case_conflict;
 pub mod check_commit_trailer;
 pub mod check_docstring_first;
+pub mod check_english_message;
 pub mod check_executables_have_shebangs;
 pub mod check_json;
 pub mod check_merge_conflict;
@@ -36,6 +37,10 @@ pub const HOOKS: &[(&str, &str)] = &[
     (
         "check-case-conflict",
         "checks for files that would conflict in case-insensitive filesystems",
+    ),
+    (
+        "check-english-message",
+        "rejects non-English scripts in a commit message",
     ),
     (
         "check-commit-trailer",
@@ -95,6 +100,7 @@ pub fn dispatch(id: &str, args: &[String]) -> Option<i32> {
     match id {
         "check-added-large-files" => Some(check_added_large_files::run(args)),
         "check-case-conflict" => Some(check_case_conflict::run(args)),
+        "check-english-message" => Some(check_english_message::run(args)),
         "check-commit-trailer" => Some(check_commit_trailer::run(args)),
         "check-docstring-first" => Some(check_docstring_first::run(args)),
         "check-executables-have-shebangs" => Some(check_executables_have_shebangs::run(args)),
