@@ -19,11 +19,11 @@ clap = { version = "4", features = ["derive"] }
 regex = "1"
 serde = "1"
 serde_json = { version = "1", features = ["preserve_order"] }
-quick-xml = "0.42"
-ruff_python_ast = "0.0.23"
-ruff_python_parser = "0.0.23"
-ruff_text_size = "0.0.23"
-jsonc-parser = "0.34"
+quick-xml = "0.43"
+ruff_python_ast = "0.0.25"
+ruff_python_parser = "0.0.25"
+ruff_text_size = "0.0.25"
+jsonc-parser = "0.35"
 
 [profile.release]
 lto = true
