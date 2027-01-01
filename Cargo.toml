@@ -1,12 +1,12 @@
 [package]
-name = "commit-hooks"
-version = "2.1.0"
-edition = "2024"
-description = "Personal git hook checks as a single self-contained Rust binary: commit-message rules and file checks for a global git hook"
-license = "MIT"
-repository = "https://github.com/zydou/commit-hooks"
-keywords = ["git", "lint", "hooks"]
 categories = ["command-line-utilities", "development-tools"]
+description = "Personal git hook checks as a single self-contained Rust binary: commit-message rules and file checks for a global git hook"
+edition = "2024"
+keywords = ["git", "lint", "hooks"]
+license = "MIT"
+name = "commit-hooks"
+repository = "https://github.com/zydou/commit-hooks"
+version = "2.3.0"
 
 # The binary keeps a stable name: it is invoked by id from the author's
 # global git hook.
@@ -16,18 +16,18 @@ path = "src/main.rs"
 
 [dependencies]
 clap = { version = "4", features = ["derive"] }
-regex = "1"
-serde = "1"
-serde_json = { version = "1", features = ["preserve_order"] }
+jsonc-parser = "0.35"
 quick-xml = "0.43"
+regex = "1"
 ruff_python_ast = "0.0.25"
 ruff_python_parser = "0.0.25"
 ruff_text_size = "0.0.25"
-jsonc-parser = "0.35"
+serde = "1"
+serde_json = { version = "1", features = ["preserve_order"] }
 
 [profile.release]
-lto = true
 codegen-units = 1
-strip = true
+lto = true
 opt-level = "z"
 panic = "abort"
+strip = true
